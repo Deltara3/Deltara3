@@ -34,7 +34,7 @@ jobs:
                 git checkout --orphan deploy-main
                 git rm -rf . --quiet 2>/dev/null || true
                 cp /tmp/profile.svg ./profile.svg
-                cat "![if you see this the svg didn't load](profile.svg)"
+                echo "![if you see this the svg didn't load](profile.svg)" > README.md
                 git add README.md profile.svg
 
                 git commit -m "chore: publish svg from src"
