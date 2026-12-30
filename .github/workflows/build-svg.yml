@@ -1,0 +1,41 @@
+name: Publish Profile SVG
+on:
+    push:
+        branches: [src]
+
+permissions:
+    contents: write
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        steps:
+          - name: Checkout
+            uses: actions/checkout@v4
+            with:
+                ref: src
+
+          - name: Python
+            uses: actions/setup-python@v5
+            with:
+                python-version: "3.14"
+
+          - name: Render
+            run: |
+                pip install rich
+                python build.py
+                cp profile.svg /tmp/profile.svg
+
+          - name: Publish
+            run: |
+                git config user.name "github-actions[bot]"
+                git config user.email "github-actions[bot]@users.noreply.github.com"
+
+                git checkout --orphan deploy-main
+                git rm -rf . --quiet 2>/dev/null || true
+                cp /tmp/profile.svg ./profile.svg
+                cat "![if you see this the svg didn't load](profile.svg)"
+                git add README.md profile.svg
+
+                git commit -m "chore: publish svg from src"
+                git push --force origin HEAD:main
